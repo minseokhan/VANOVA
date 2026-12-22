@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth/guards";
 import { currentMonth, formatMonth, parseMonth } from "@/lib/expenses/rules";
 import { defaultMeetingDate } from "@/lib/minutes/compose";
+import { isMinutesAiEnabled } from "@/lib/minutes/llm";
 import { monthRange } from "@/lib/minutes/rules";
 import { formatDate } from "@/lib/utils/date";
 import { MonthPicker } from "@/components/expenses/ExpenseActions";
@@ -38,7 +39,7 @@ export default async function MinutesPage({ searchParams }: { searchParams: Prom
 
         {isAdmin && (
           <div className="flex flex-wrap items-start gap-3">
-            <GenerateMinuteForm defaultDate={defaultMeetingDate()} saved={saved} />
+            {isMinutesAiEnabled() && <GenerateMinuteForm defaultDate={defaultMeetingDate()} saved={saved} />}
             <MinuteForm today={formatDate(new Date())} />
           </div>
         )}

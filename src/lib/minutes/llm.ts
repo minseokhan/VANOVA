@@ -3,6 +3,9 @@ import { buildMinutesPrompt, minutesOutputSchema, type MinutesContext, type Minu
 
 export const MINUTES_MODEL = "claude-opus-5";
 
+/** 키가 없으면 회의록 자동 생성을 끈다. 다시 켜려면 ANTHROPIC_API_KEY 를 넣고 재배포 */
+export const isMinutesAiEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
+
 /** ANTHROPIC_API_KEY 환경변수를 SDK 가 읽는다 */
 export async function generateMinutesContent(ctx: MinutesContext): Promise<MinutesLlmOutput> {
   const { system, user } = buildMinutesPrompt(ctx);
