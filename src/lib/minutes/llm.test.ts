@@ -8,7 +8,7 @@ vi.mock("@anthropic-ai/sdk", () => ({
   },
 }));
 
-const { generateMinutesContent, MINUTES_MODEL } = await import("./llm");
+const { generateMinutesContent, isMinutesAiEnabled, MINUTES_MODEL } = await import("./llm");
 
 const ctx: MinutesContext = { date: "2026-10-26", notes: "메모", attendance: [], projects: [{ code: "2-4", title: "X", report: null }] };
 const output = {
@@ -39,5 +39,15 @@ describe("generateMinutesContent", () => {
     await expect(generateMinutesContent(ctx)).rejects.toThrow(/refusal/);
     create.mockResolvedValue({ stop_reason: "max_tokens", content: [{ type: "text", text: "{" }] });
     await expect(generateMinutesContent(ctx)).rejects.toThrow(/max_tokens/);
+  });
+});
+
+describe("isMinutesAiEnabled", () => {
+  it("API 키가 있을 때만 켜진다", () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    expect(isMinutesAiEnabled()).toBe(false);
+    vi.stubEnv("ANTHROPIC_API_KEY", "k");
+    expect(isMinutesAiEnabled()).toBe(true);
+    vi.unstubAllEnvs();
   });
 });
