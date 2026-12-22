@@ -8,7 +8,7 @@ import { assembleMinutes, finalizeMinutes, resolveAttendance, validateGenerateIn
 import { renderMinutesDocx, TEMPLATE_PATH } from "@/lib/minutes/docx";
 import { uploadAsGoogleDoc } from "@/lib/minutes/drive";
 import { minutesInputHash } from "@/lib/minutes/hash";
-import { generateMinutesContent } from "@/lib/minutes/llm";
+import { generateMinutesContent, isMinutesAiEnabled } from "@/lib/minutes/llm";
 import { validateMinute } from "@/lib/minutes/rules";
 import { isBlobUrl, type WeeklyAttachment } from "@/lib/projects/info";
 import { getWeekStart } from "@/lib/utils/week";
@@ -36,6 +36,7 @@ export type GenerateState = FormState & { url?: string; date?: string; unchanged
 
 export async function generateMinute(_prev: GenerateState, fd: FormData): Promise<GenerateState> {
   const user = await requireAdmin();
+  if (!isMinutesAiEnabled()) return { error: "회의록 자동 생성은 현재 사용 중지 상태입니다" };
   const input = validateGenerateInput({
     date: String(fd.get("date") ?? ""),
     notes: String(fd.get("notes") ?? ""),
